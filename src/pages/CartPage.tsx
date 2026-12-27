@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Clock, IndianRupee, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { usePageTitle } from '../components/Layout.js';
 import { AllergenMetadataChips, AllergenSafetyBanner } from '../components/SafetyBadges.js';
+import { getDishImage, getRestaurantImage, HERO_FEAST_IMAGE } from '../lib/foodImages.js';
 import { useAuth } from '../state/AuthContext.js';
 import { useCart } from '../state/CartContext.js';
 
@@ -20,7 +21,7 @@ export function CartPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 id="main-heading" tabIndex={-1} className="text-3xl font-extrabold text-[#1F1915]">
@@ -43,45 +44,67 @@ export function CartPage() {
       </div>
 
       {!cart || cart.items.length === 0 ? (
-        <div className="rounded-3xl border border-[#E8DFD5] bg-white p-12 text-center shadow-xs">
-          <ShoppingBag className="mx-auto h-12 w-12 text-[#C8B9AA]" aria-hidden="true" />
-          <h2 className="mt-4 text-xl font-bold">Your cart is empty</h2>
-          <p className="mt-1 text-sm text-[#5C524B]">
-            Add dishes from an open restaurant or let Genie AI assemble a meal within your constraints.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/restaurants"
-              className="inline-flex min-h-12 items-center rounded-xl bg-[#C8431F] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#A63314]"
-            >
-              Browse Restaurants
-            </Link>
-            <Link
-              to="/genie"
-              className="inline-flex min-h-12 items-center rounded-xl border border-[#D4C7BA] bg-white px-5 py-2.5 text-sm font-bold text-[#1F1915] hover:bg-[#F7F1EA]"
-            >
-              Ask Genie AI
-            </Link>
+        <div className="overflow-hidden rounded-3xl border border-[#E8DFD5] bg-white shadow-xs">
+          <div className="grid items-center md:grid-cols-12">
+            <div className="relative h-56 bg-[#F4EDE5] md:col-span-5 md:h-full">
+              <img
+                src={HERO_FEAST_IMAGE}
+                alt="Freshly plated Indian dishes waiting to be ordered"
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="p-10 text-center md:col-span-7 md:text-left">
+              <ShoppingBag className="mx-auto h-10 w-10 text-[#C8431F] md:mx-0" aria-hidden="true" />
+              <h2 className="mt-4 text-xl font-bold">Your cart is empty</h2>
+              <p className="mt-1 text-sm text-[#5C524B]">
+                Add dishes from an open restaurant or let Genie AI assemble a meal within your constraints.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3 md:justify-start">
+                <Link
+                  to="/restaurants"
+                  className="inline-flex min-h-12 items-center rounded-xl bg-[#C8431F] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#A63314]"
+                >
+                  Browse Restaurants
+                </Link>
+                <Link
+                  to="/genie"
+                  className="inline-flex min-h-12 items-center rounded-xl border border-[#D4C7BA] bg-white px-5 py-2.5 text-sm font-bold text-[#1F1915] hover:bg-[#F7F1EA]"
+                >
+                  Ask Genie AI
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-8">
             {cart.restaurant && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E8DFD5] bg-white p-4">
-                <div>
-                  <p className="text-xs font-bold tracking-wider text-[#73675E] uppercase">
-                    Selected Kitchen
-                  </p>
-                  <Link
-                    to={`/restaurants/${cart.restaurant.id}/menu`}
-                    className="text-lg font-bold text-[#C8431F] hover:underline"
-                  >
-                    {cart.restaurant.name}
-                  </Link>
-                  <p className="text-xs text-[#5C524B]">
-                    {cart.restaurant.cuisine} · {cart.restaurant.city}
-                  </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E8DFD5] bg-white p-4">
+                <div className="flex items-center gap-3.5">
+                  <img
+                    src={getRestaurantImage(cart.restaurant.id, cart.restaurant.cuisine)}
+                    alt={`${cart.restaurant.name} cuisine`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-14 w-20 rounded-xl object-cover"
+                  />
+                  <div>
+                    <p className="text-xs font-bold tracking-wider text-[#73675E] uppercase">
+                      Selected Kitchen
+                    </p>
+                    <Link
+                      to={`/restaurants/${cart.restaurant.id}/menu`}
+                      className="text-lg font-bold text-[#C8431F] hover:underline"
+                    >
+                      {cart.restaurant.name}
+                    </Link>
+                    <p className="text-xs text-[#5C524B]">
+                      {cart.restaurant.cuisine} · {cart.restaurant.city}
+                    </p>
+                  </div>
                 </div>
                 <Link
                   to={`/restaurants/${cart.restaurant.id}/menu`}
@@ -99,11 +122,20 @@ export function CartPage() {
                   className="rounded-2xl border border-[#E8DFD5] bg-white p-5 shadow-xs"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h2 className="text-base font-bold text-[#1F1915]">{item.dishName}</h2>
-                      <p className="mt-0.5 text-sm text-[#5C524B] tabular-nums">
-                        ₹{item.unitPriceInr} each · Prep {item.prepMinutes} min
-                      </p>
+                    <div className="flex items-start gap-3.5">
+                      <img
+                        src={getDishImage(item.dishName, cart.restaurant?.cuisine)}
+                        alt={item.dishName}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-16 w-24 shrink-0 rounded-xl object-cover"
+                      />
+                      <div>
+                        <h2 className="text-base font-bold text-[#1F1915]">{item.dishName}</h2>
+                        <p className="mt-0.5 text-sm text-[#5C524B] tabular-nums">
+                          ₹{item.unitPriceInr} each · Prep {item.prepMinutes} min
+                        </p>
+                      </div>
                     </div>
                     <button
                       type="button"

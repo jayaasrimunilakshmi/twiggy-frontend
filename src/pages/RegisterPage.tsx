@@ -11,6 +11,7 @@ import {
 import { ApiClientError } from '../api/client.js';
 import { usePageTitle } from '../components/Layout.js';
 import { AllergenSafetyBanner } from '../components/SafetyBadges.js';
+import { AUTH_SPREAD_IMAGE } from '../lib/foodImages.js';
 import { useAuth } from '../state/AuthContext.js';
 
 export function RegisterPage() {
@@ -75,18 +76,40 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl py-4">
-      <div className="rounded-3xl border border-[#E8DFD5] bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-2.5 text-[#C8431F]">
-          <UserPlus className="h-5 w-5" aria-hidden="true" />
-          <span className="text-xs font-bold tracking-wider uppercase">Get Started</span>
+    <div className="w-full py-2">
+      <div className="grid overflow-hidden rounded-3xl border border-[#E8DFD5] bg-white shadow-sm lg:grid-cols-12">
+        <div className="relative hidden min-h-[38rem] bg-[#F4EDE5] lg:col-span-5 lg:block">
+          <img
+            src={AUTH_SPREAD_IMAGE}
+            alt="Warm cream dining table featuring dal makhani, garlic naan, saffron rice, and masala chai"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1F1915]/80 via-[#1F1915]/20 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-8 text-white">
+            <p className="text-xs font-bold tracking-wider text-[#F5CBB9] uppercase">
+              Personalized Safety Profile
+            </p>
+            <h2 className="mt-2 text-2xl font-extrabold leading-snug">
+              Your diet, allergies, and hard budget stay locked on the server.
+            </h2>
+            <p className="mt-2 text-sm text-[#F4EDE5]">
+              Every menu search, cart update, and Genie MCP tool call honors your preferences automatically.
+            </p>
+          </div>
         </div>
-        <h1 id="main-heading" tabIndex={-1} className="mt-2 text-2xl font-extrabold text-[#1F1915]">
-          Create your Twiggy Genie account
-        </h1>
-        <p className="mt-1 text-sm text-[#5C524B]">
-          Your dietary preferences, allergies, and budget limit enforce safety automatically across the API and MCP tools.
-        </p>
+
+        <div className="p-6 sm:p-8 lg:col-span-7 xl:p-10">
+          <div className="flex items-center gap-2.5 text-[#C8431F]">
+            <UserPlus className="h-5 w-5" aria-hidden="true" />
+            <span className="text-xs font-bold tracking-wider uppercase">Get Started</span>
+          </div>
+          <h1 id="main-heading" tabIndex={-1} className="mt-2 text-2xl font-extrabold text-[#1F1915]">
+            Create your Twiggy Genie account
+          </h1>
+          <p className="mt-1 text-sm text-[#5C524B]">
+            Your dietary preferences, allergies, and budget limit enforce safety automatically across the API and MCP tools.
+          </p>
 
         {error && (
           <div
@@ -304,12 +327,13 @@ export function RegisterPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[#5C524B]">
-          Already registered?{' '}
-          <Link to="/login" className="font-bold text-[#C8431F] hover:underline">
-            Sign in
-          </Link>
-        </p>
+          <p className="mt-6 text-center text-sm text-[#5C524B]">
+            Already registered?{' '}
+            <Link to="/login" className="font-bold text-[#C8431F] hover:underline">
+              Sign in
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );

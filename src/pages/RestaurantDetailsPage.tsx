@@ -4,6 +4,7 @@ import { ArrowLeft, Clock, MapPin, Star, Utensils } from 'lucide-react';
 import type { DishDto, RestaurantDto } from '@twiggy/shared';
 import { api } from '../api/client.js';
 import { usePageTitle } from '../components/Layout.js';
+import { getDishImage, getRestaurantImage } from '../lib/foodImages.js';
 import {
   AllergenMetadataChips,
   DietBadge,
@@ -84,64 +85,73 @@ export function RestaurantDetailsPage() {
         Back to all restaurants
       </Link>
 
-      <section className="rounded-3xl border border-[#E8DFD5] bg-white p-6 shadow-xs sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-lg bg-[#FAF6F1] px-2.5 py-1 text-xs font-bold text-[#5C524B]">
-                {restaurant.id}
-              </span>
-              <span
-                className={`rounded-full px-3 py-0.5 text-xs font-bold ${
-                  restaurant.isOpen
-                    ? 'bg-[#ECFDF3] text-[#1D6A46]'
-                    : 'bg-[#FEF2F2] text-[#B42318]'
-                }`}
-              >
-                {restaurant.isOpen ? 'Open for Orders' : 'Currently Closed'}
-              </span>
+      <section className="overflow-hidden rounded-3xl border border-[#E8DFD5] bg-white shadow-xs">
+        <div className="relative h-52 w-full overflow-hidden bg-[#F4EDE5] sm:h-64">
+          <img
+            src={getRestaurantImage(restaurant.id, restaurant.cuisine)}
+            alt={`${restaurant.cuisine} cuisine served at ${restaurant.name}`}
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1F1915]/75 via-[#1F1915]/25 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-5 sm:p-7">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-lg bg-[#FDFBF7]/92 px-2.5 py-1 text-xs font-bold text-[#1F1915]">
+                  {restaurant.id}
+                </span>
+                <span
+                  className={`rounded-full px-3 py-0.5 text-xs font-bold ${
+                    restaurant.isOpen
+                      ? 'bg-[#ECFDF3] text-[#1D6A46]'
+                      : 'bg-[#FEF2F2] text-[#B42318]'
+                  }`}
+                >
+                  {restaurant.isOpen ? 'Open for Orders' : 'Currently Closed'}
+                </span>
+              </div>
+              <h1 id="main-heading" tabIndex={-1} className="mt-2 text-3xl font-extrabold text-white drop-shadow-xs sm:text-4xl">
+                {restaurant.name}
+              </h1>
             </div>
-            <h1 id="main-heading" tabIndex={-1} className="mt-3 text-3xl font-extrabold text-[#1F1915]">
-              {restaurant.name}
-            </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-[#5C524B]">
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-[#C8431F]" aria-hidden="true" />
-                {restaurant.city} ({restaurant.lat.toFixed(4)}, {restaurant.lng.toFixed(4)})
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Utensils className="h-4 w-4 text-[#C8431F]" aria-hidden="true" />
-                {restaurant.cuisine}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-[#C8431F]" aria-hidden="true" />
-                Hours: {restaurant.openHours}
-              </span>
-              <span className="inline-flex items-center gap-1 font-bold text-[#1F1915]">
-                <Star className="h-4 w-4 fill-[#E68A1E] text-[#E68A1E]" aria-hidden="true" />
-                {restaurant.rating.toFixed(1)}
-              </span>
-            </div>
+            <Link
+              to={`/restaurants/${restaurant.id}/menu`}
+              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#C8431F] px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#A63314]"
+            >
+              Browse Full Menu ({dishes.length} dishes)
+            </Link>
           </div>
-
-          <Link
-            to={`/restaurants/${restaurant.id}/menu`}
-            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#C8431F] px-6 py-3 text-sm font-bold text-white hover:bg-[#A63314]"
-          >
-            Browse Full Menu ({dishes.length} dishes)
-          </Link>
         </div>
 
-        {!restaurant.isOpen && (
-          <div
-            role="status"
-            className="mt-5 rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm font-medium text-[#B42318]"
-          >
-            {availabilityReason ?? 'This kitchen is currently closed and cannot accept new cart additions or checkout orders.'}
+        <div className="space-y-4 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center gap-4 text-sm text-[#5C524B]">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-4 w-4 text-[#C8431F]" aria-hidden="true" />
+              {restaurant.city} ({restaurant.lat.toFixed(4)}, {restaurant.lng.toFixed(4)})
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Utensils className="h-4 w-4 text-[#C8431F]" aria-hidden="true" />
+              {restaurant.cuisine}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-4 w-4 text-[#C8431F]" aria-hidden="true" />
+              Hours: {restaurant.openHours}
+            </span>
+            <span className="inline-flex items-center gap-1 font-bold text-[#1F1915]">
+              <Star className="h-4 w-4 fill-[#E68A1E] text-[#E68A1E]" aria-hidden="true" />
+              {restaurant.rating.toFixed(1)}
+            </span>
           </div>
-        )}
 
-        <div className="mt-5">
+          {!restaurant.isOpen && (
+            <div
+              role="status"
+              className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-4 text-sm font-medium text-[#B42318]"
+            >
+              {availabilityReason ?? 'This kitchen is currently closed and cannot accept new cart additions or checkout orders.'}
+            </div>
+          )}
+
           <UntrustedDescriptionNotice description={restaurant.description} />
         </div>
       </section>
@@ -158,26 +168,37 @@ export function RestaurantDetailsPage() {
             Order on Menu page →
           </Link>
         </div>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {dishes.slice(0, 6).map((d) => (
-            <li key={d.id} className="rounded-2xl border border-[#E8DFD5] bg-white p-4">
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="font-bold text-[#1F1915]">
-                  <Link to={`/dishes/${d.id}`} className="hover:text-[#C8431F] hover:underline">
-                    {d.name}
-                  </Link>
-                </h3>
-                <span className="font-extrabold tabular-nums text-[#1F1915]">₹{d.price}</span>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {dishes.slice(0, 8).map((d) => (
+            <li key={d.id} className="overflow-hidden rounded-2xl border border-[#E8DFD5] bg-white shadow-xs">
+              <div className="relative aspect-[16/10] overflow-hidden bg-[#F4EDE5]">
+                <img
+                  src={getDishImage(d.name, restaurant.cuisine)}
+                  alt={`${d.name} served warm`}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
               </div>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <DietBadge vegType={d.vegType} jainFriendly={d.jainFriendly} />
-                <SpiceBadge spiceLevel={d.spiceLevel} />
+              <div className="p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-bold text-[#1F1915]">
+                    <Link to={`/dishes/${d.id}`} className="hover:text-[#C8431F] hover:underline">
+                      {d.name}
+                    </Link>
+                  </h3>
+                  <span className="font-extrabold tabular-nums text-[#1F1915]">₹{d.price}</span>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <DietBadge vegType={d.vegType} jainFriendly={d.jainFriendly} />
+                  <SpiceBadge spiceLevel={d.spiceLevel} />
+                </div>
+                <AllergenMetadataChips
+                  allergens={d.allergens}
+                  ingredientsAvailable={d.ingredientsAvailable}
+                  allergenMetadataStatus={d.allergenMetadataStatus}
+                />
               </div>
-              <AllergenMetadataChips
-                allergens={d.allergens}
-                ingredientsAvailable={d.ingredientsAvailable}
-                allergenMetadataStatus={d.allergenMetadataStatus}
-              />
             </li>
           ))}
         </ul>

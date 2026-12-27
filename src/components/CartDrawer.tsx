@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useCart } from '../state/CartContext.js';
 import { AllergenMetadataChips } from './SafetyBadges.js';
+import { getDishImage } from '../lib/foodImages.js';
 
 export function CartDrawer() {
   const { cart, drawerOpen, closeDrawer, updateQuantity, removeItem, abandonCart } = useCart();
@@ -106,11 +107,20 @@ export function CartDrawer() {
                     className="rounded-xl border border-[#E8DFD5] bg-white p-4 shadow-xs"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-semibold text-[#1F1915]">{item.dishName}</p>
-                        <p className="mt-0.5 text-sm font-medium tabular-nums text-[#5C524B]">
-                          ₹{item.unitPriceInr} each · Prep {item.prepMinutes} min
-                        </p>
+                      <div className="flex items-start gap-3">
+                        <img
+                          src={getDishImage(item.dishName, cart.restaurant?.cuisine)}
+                          alt={item.dishName}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-12 w-14 shrink-0 rounded-lg object-cover"
+                        />
+                        <div>
+                          <p className="font-semibold text-[#1F1915]">{item.dishName}</p>
+                          <p className="mt-0.5 text-sm font-medium tabular-nums text-[#5C524B]">
+                            ₹{item.unitPriceInr} each · Prep {item.prepMinutes} min
+                          </p>
+                        </div>
                       </div>
                       <button
                         type="button"

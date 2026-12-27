@@ -5,6 +5,7 @@ import type { CheckoutPreviewOutput } from '@twiggy/shared';
 import { api, ApiClientError } from '../api/client.js';
 import { usePageTitle } from '../components/Layout.js';
 import { AllergenSafetyBanner } from '../components/SafetyBadges.js';
+import { getDishImage, getRestaurantImage } from '../lib/foodImages.js';
 import { useAuth } from '../state/AuthContext.js';
 import { useCart } from '../state/CartContext.js';
 
@@ -147,14 +148,23 @@ export function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <div>
-        <h1 id="main-heading" tabIndex={-1} className="text-3xl font-extrabold text-[#1F1915]">
-          Two-Phase Checkout Preview
-        </h1>
-        <p className="mt-1 text-sm text-[#5C524B]">
-          Orders require an authoritative server quote and expiring single-use confirmation token bound to your cart and budget.
-        </p>
+    <div className="w-full space-y-6">
+      <div className="relative overflow-hidden rounded-3xl border border-[#E8DFD5] bg-[#1F1915]">
+        <img
+          src={getRestaurantImage(cart.restaurant?.id, cart.restaurant?.cuisine)}
+          alt={`${cart.restaurant?.name ?? 'Restaurant'} checkout banner`}
+          decoding="async"
+          className="h-32 w-full object-cover opacity-75 sm:h-40"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#1F1915]/88 via-[#1F1915]/60 to-transparent" />
+        <div className="absolute inset-0 flex flex-col justify-center px-6 sm:px-8">
+          <h1 id="main-heading" tabIndex={-1} className="text-2xl font-extrabold text-white sm:text-3xl">
+            Two-Phase Checkout Preview
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-[#F4EDE5]">
+            Orders require an authoritative server quote and expiring single-use confirmation token bound to your cart and budget.
+          </p>
+        </div>
       </div>
 
       {error && (
@@ -288,10 +298,19 @@ export function CheckoutPage() {
 
               <ul className="divide-y divide-[#F4EDE5] text-sm">
                 {preview.items.map((item) => (
-                  <li key={item.id} className="flex justify-between py-2">
-                    <span>
-                      {item.quantity} × {item.dishName}
-                    </span>
+                  <li key={item.id} className="flex items-center justify-between gap-3 py-2.5">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={getDishImage(item.dishName, preview.restaurant.cuisine)}
+                        alt={item.dishName}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-11 w-14 shrink-0 rounded-lg object-cover"
+                      />
+                      <span>
+                        {item.quantity} × {item.dishName}
+                      </span>
+                    </div>
                     <span className="font-semibold tabular-nums">₹{item.lineTotalInr}</span>
                   </li>
                 ))}

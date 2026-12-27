@@ -10,6 +10,7 @@ import {
 import { ApiClientError } from '../api/client.js';
 import { usePageTitle } from '../components/Layout.js';
 import { AllergenSafetyBanner } from '../components/SafetyBadges.js';
+import { AUTH_SPREAD_IMAGE } from '../lib/foodImages.js';
 import { useAuth } from '../state/AuthContext.js';
 import { useCart } from '../state/CartContext.js';
 
@@ -114,20 +115,22 @@ export function ProfilePage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FCECE6] text-[#C8431F]">
-          <Settings className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <div>
-          <h1 id="main-heading" tabIndex={-1} className="text-2xl font-extrabold text-[#1F1915]">
-            Account &amp; Dietary Safety Settings
-          </h1>
-          <p className="text-sm text-[#5C524B]">
-            Signed in as <strong>{user?.email}</strong>
-          </p>
-        </div>
-      </div>
+    <div className="w-full space-y-6">
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="space-y-6 lg:col-span-8">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FCECE6] text-[#C8431F]">
+              <Settings className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h1 id="main-heading" tabIndex={-1} className="text-2xl font-extrabold text-[#1F1915]">
+                Account &amp; Dietary Safety Settings
+              </h1>
+              <p className="text-sm text-[#5C524B]">
+                Signed in as <strong>{user?.email}</strong>
+              </p>
+            </div>
+          </div>
 
       {savedMsg && (
         <div
@@ -325,6 +328,38 @@ export function ProfilePage() {
           {saving ? 'Saving settings...' : 'Save settings'}
         </button>
       </form>
+        </div>
+
+        <aside className="hidden overflow-hidden rounded-3xl border border-[#E8DFD5] bg-white shadow-xs lg:sticky lg:top-24 lg:col-span-4 lg:block">
+          <div className="relative aspect-[4/5] bg-[#F4EDE5]">
+            <img
+              src={AUTH_SPREAD_IMAGE}
+              alt="Fresh homestyle Indian dishes representing personalized dietary preferences"
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1F1915]/82 via-[#1F1915]/15 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 p-6 text-white">
+              <p className="text-xs font-bold tracking-wider text-[#F5CBB9] uppercase">
+                Active Guardrails
+              </p>
+              <p className="mt-1.5 text-lg font-extrabold leading-snug">
+                {user?.diet === 'jain'
+                  ? 'Strict Jain Dining'
+                  : user?.diet === 'veg'
+                    ? 'Pure Vegetarian Dining'
+                    : 'All Cuisines'}
+              </p>
+              <p className="mt-1 text-xs text-[#F4EDE5]">
+                Budget cap: {user?.budgetLimitInr ? `₹${user.budgetLimitInr}` : 'Not set'} ·
+                Excluded allergens:{' '}
+                {user && user.allergens.length > 0 ? user.allergens.join(', ') : 'None'}
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

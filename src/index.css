@@ -10,7 +10,15 @@
   --color-saffron: #E68A1E;
   --color-cardamom: #1D6A46;
   --color-border: #E8DFD5;
+  --color-charcoal: #0F0E0D;
+  --color-gold: #F4B942;
+  --color-emerald-fresh: #34D399;
   --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-editorial: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
 }
 
 @layer base {

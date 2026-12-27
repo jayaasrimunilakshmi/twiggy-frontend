@@ -5,6 +5,7 @@ import type { OrderDto, ProvisionalOrderStatus } from '@twiggy/shared';
 import { api } from '../api/client.js';
 import { usePageTitle } from '../components/Layout.js';
 import { DietBadge } from '../components/SafetyBadges.js';
+import { getDishImage } from '../lib/foodImages.js';
 
 const STEPS: ReadonlyArray<{ status: ProvisionalOrderStatus; label: string }> = [
   { status: 'PLACED', label: 'Order Placed' },
@@ -69,7 +70,7 @@ export function OrderTrackingPage() {
   const activeIdx = STEPS.findIndex((s) => s.status === order.status);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/orders"
@@ -88,24 +89,34 @@ export function OrderTrackingPage() {
         </button>
       </div>
 
-      <section className="rounded-3xl border border-[#E8DFD5] bg-white p-6 shadow-xs sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <span className="rounded-full bg-[#FCECE6] px-3 py-1 text-xs font-bold text-[#9E2F12]">
-              {order.status} (Provisional lifecycle)
-            </span>
-            <h1 id="main-heading" tabIndex={-1} className="mt-2 text-2xl font-extrabold text-[#1F1915]">
-              {order.restaurantName ?? order.restaurantId}
-            </h1>
-            <p className="mt-1 text-xs text-[#73675E]">Order ID: {order.id}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-xs font-semibold text-[#5C524B]">Total</p>
-            <p className="text-2xl font-extrabold tabular-nums text-[#C8431F]">₹{order.totalInr}</p>
+      <section className="overflow-hidden rounded-3xl border border-[#E8DFD5] bg-white shadow-xs">
+        <div className="relative h-40 w-full overflow-hidden bg-[#1F1915] sm:h-48">
+          <img
+            src={getDishImage(order.items[0]?.dishNameSnapshot ?? '', null)}
+            alt={`Order from ${order.restaurantName ?? order.restaurantId}`}
+            decoding="async"
+            className="h-full w-full object-cover opacity-80"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1F1915]/85 via-[#1F1915]/40 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-4 p-5 sm:p-7">
+            <div>
+              <span className="rounded-full bg-[#FCECE6] px-3 py-1 text-xs font-bold text-[#9E2F12]">
+                {order.status} (Provisional lifecycle)
+              </span>
+              <h1 id="main-heading" tabIndex={-1} className="mt-2 text-2xl font-extrabold text-white sm:text-3xl">
+                {order.restaurantName ?? order.restaurantId}
+              </h1>
+              <p className="mt-1 text-xs text-[#F4EDE5]">Order ID: {order.id}</p>
+            </div>
+            <div className="text-right text-white">
+              <p className="text-xs font-semibold text-[#F4EDE5]">Total</p>
+              <p className="text-2xl font-extrabold tabular-nums">₹{order.totalInr}</p>
+            </div>
           </div>
         </div>
 
-        <ol className="mt-6 space-y-3" aria-label="Order progress steps">
+        <div className="p-6 sm:p-8">
+        <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="Order progress steps">
           {STEPS.map((step, index) => {
             const reached = order.status !== 'CANCELLED' && activeIdx >= index;
             const current = order.status === step.status;
@@ -143,24 +154,34 @@ export function OrderTrackingPage() {
         <ul className="mt-3 divide-y divide-[#F4EDE5] text-sm">
           {order.items.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-3 py-3">
-              <div>
-                <p className="font-semibold">
-                  {item.quantity} × {item.dishNameSnapshot}
-                </p>
-                <div className="mt-1 flex items-center gap-2">
-                  <DietBadge
-                    vegType={item.vegTypeSnapshot}
-                    jainFriendly={item.jainFriendlySnapshot}
-                  />
-                  <span className="text-xs text-[#73675E]">
-                    {item.allergenMetadataStatusSnapshot}
-                  </span>
+              <div className="flex items-center gap-3.5">
+                <img
+                  src={getDishImage(item.dishNameSnapshot, null)}
+                  alt={item.dishNameSnapshot}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-12 w-16 shrink-0 rounded-xl object-cover"
+                />
+                <div>
+                  <p className="font-semibold">
+                    {item.quantity} × {item.dishNameSnapshot}
+                  </p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <DietBadge
+                      vegType={item.vegTypeSnapshot}
+                      jainFriendly={item.jainFriendlySnapshot}
+                    />
+                    <span className="text-xs text-[#73675E]">
+                      {item.allergenMetadataStatusSnapshot}
+                    </span>
+                  </div>
                 </div>
               </div>
               <span className="font-bold tabular-nums">₹{item.lineTotalInr}</span>
             </li>
           ))}
         </ul>
+        </div>
       </section>
     </div>
   );

@@ -14,6 +14,7 @@ import {
 } from '@twiggy/shared';
 import { api } from '../api/client.js';
 import { usePageTitle } from '../components/Layout.js';
+import { getDishImage } from '../lib/foodImages.js';
 import {
   AllergenMetadataChips,
   AllergenSafetyBanner,
@@ -336,9 +337,9 @@ export function SearchFilterPage() {
       )}
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-          {Array.from({ length: 6 }).map((_, idx) => (
-            <div key={idx} className="h-44 animate-pulse rounded-2xl bg-[#F4EDE5]" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true">
+          {Array.from({ length: 8 }).map((_, idx) => (
+            <div key={idx} className="h-64 animate-pulse rounded-2xl bg-[#F4EDE5]" />
           ))}
         </div>
       ) : dishes.length === 0 ? (
@@ -349,54 +350,64 @@ export function SearchFilterPage() {
           </p>
         </div>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {dishes.map((dish) => (
             <li
               key={dish.id}
-              className="flex flex-col justify-between rounded-2xl border border-[#E8DFD5] bg-white p-5 shadow-xs"
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E8DFD5] bg-white shadow-xs transition-shadow hover:shadow-md"
             >
               <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div>
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#F4EDE5]">
+                  <img
+                    src={getDishImage(dish.name, dish.restaurant.cuisine)}
+                    alt={`${dish.name} from ${dish.restaurant.name}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <span className="absolute top-2.5 right-2.5 rounded-full bg-[#1F1915]/80 px-2.5 py-0.5 text-sm font-extrabold tabular-nums text-white backdrop-blur-xs">
+                    ₹{dish.price}
+                  </span>
+                </div>
+
+                <div className="p-4">
+                  <Link
+                    to={`/restaurants/${dish.restaurant.id}/menu`}
+                    className="text-xs font-bold text-[#C8431F] hover:underline"
+                  >
+                    {dish.restaurant.name} ({dish.restaurant.city})
+                  </Link>
+                  <h2 className="mt-0.5 text-base font-bold text-[#1F1915]">
                     <Link
-                      to={`/restaurants/${dish.restaurant.id}/menu`}
-                      className="text-xs font-bold text-[#C8431F] hover:underline"
+                      to={`/dishes/${dish.id}`}
+                      className="hover:text-[#C8431F] hover:underline"
                     >
-                      {dish.restaurant.name} ({dish.restaurant.city})
+                      {dish.name}
                     </Link>
-                    <h2 className="mt-0.5 text-base font-bold text-[#1F1915]">
-                      <Link
-                        to={`/dishes/${dish.id}`}
-                        className="hover:text-[#C8431F] hover:underline"
-                      >
-                        {dish.name}
-                      </Link>
-                    </h2>
+                  </h2>
+
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <DietBadge vegType={dish.vegType} jainFriendly={dish.jainFriendly} />
+                    <SpiceBadge spiceLevel={dish.spiceLevel} />
+                    <span className="inline-flex items-center gap-1 text-xs text-[#5C524B]">
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      {dish.prepMinutes}m
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-xs font-bold">
+                      <Star className="h-3.5 w-3.5 fill-[#E68A1E] text-[#E68A1E]" aria-hidden="true" />
+                      {dish.rating.toFixed(1)}
+                    </span>
                   </div>
-                  <span className="font-extrabold tabular-nums text-[#1F1915]">₹{dish.price}</span>
-                </div>
 
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <DietBadge vegType={dish.vegType} jainFriendly={dish.jainFriendly} />
-                  <SpiceBadge spiceLevel={dish.spiceLevel} />
-                  <span className="inline-flex items-center gap-1 text-xs text-[#5C524B]">
-                    <Clock className="h-3 w-3" aria-hidden="true" />
-                    {dish.prepMinutes}m
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold">
-                    <Star className="h-3.5 w-3.5 fill-[#E68A1E] text-[#E68A1E]" aria-hidden="true" />
-                    {dish.rating.toFixed(1)}
-                  </span>
+                  <AllergenMetadataChips
+                    allergens={dish.allergens}
+                    ingredientsAvailable={dish.ingredientsAvailable}
+                    allergenMetadataStatus={dish.allergenMetadataStatus}
+                  />
                 </div>
-
-                <AllergenMetadataChips
-                  allergens={dish.allergens}
-                  ingredientsAvailable={dish.ingredientsAvailable}
-                  allergenMetadataStatus={dish.allergenMetadataStatus}
-                />
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-[#F4EDE5] pt-3">
+              <div className="flex items-center justify-between border-t border-[#F4EDE5] px-4 py-3">
                 <span className={`text-xs font-bold ${dish.restaurant.isOpen ? 'text-[#1D6A46]' : 'text-[#B42318]'}`}>
                   {dish.restaurant.isOpen ? 'Open now' : 'Closed'}
                 </span>

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
 import { usePageTitle } from '../components/Layout.js';
 import { ApiClientError } from '../api/client.js';
+import { AUTH_SPREAD_IMAGE } from '../lib/foodImages.js';
 import { useAuth } from '../state/AuthContext.js';
 
 export function LoginPage() {
@@ -41,18 +42,41 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md py-6">
-      <div className="rounded-3xl border border-[#E8DFD5] bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-2.5 text-[#C8431F]">
-          <LogIn className="h-5 w-5" aria-hidden="true" />
-          <span className="text-xs font-bold tracking-wider uppercase">Welcome back</span>
+    <div className="w-full py-2">
+      <div className="grid overflow-hidden rounded-3xl border border-[#E8DFD5] bg-white shadow-sm lg:grid-cols-12">
+        <div className="relative hidden min-h-[34rem] bg-[#F4EDE5] lg:col-span-6 lg:block">
+          <img
+            src={AUTH_SPREAD_IMAGE}
+            alt="Sunlit Indian dining table with warm dal, garlic naan, saffron rice, and masala chai in terracotta ceramics"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1F1915]/80 via-[#1F1915]/20 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-8 text-white">
+            <p className="text-xs font-bold tracking-wider text-[#F5CBB9] uppercase">
+              Twiggy Genie Concierge
+            </p>
+            <h2 className="mt-2 text-2xl font-extrabold leading-snug">
+              Safe, budget-verified dining across 6 Indian cities.
+            </h2>
+            <p className="mt-2 max-w-md text-sm text-[#F4EDE5]">
+              Order in English, Tamil, Tanglish, Hindi, or Hinglish with real MCP commerce tools and transparent allergen metadata.
+            </p>
+          </div>
         </div>
-        <h1 id="main-heading" tabIndex={-1} className="mt-2 text-2xl font-extrabold text-[#1F1915]">
-          Sign in to Twiggy Genie
-        </h1>
-        <p className="mt-1 text-sm text-[#5C524B]">
-          Secure HttpOnly cookie authentication with CSRF protection.
-        </p>
+
+        <div className="flex flex-col justify-center p-6 sm:p-10 lg:col-span-6 xl:p-14">
+          <div className="mx-auto w-full max-w-md">
+            <div className="flex items-center gap-2.5 text-[#C8431F]">
+              <LogIn className="h-5 w-5" aria-hidden="true" />
+              <span className="text-xs font-bold tracking-wider uppercase">Welcome back</span>
+            </div>
+            <h1 id="main-heading" tabIndex={-1} className="mt-2 text-2xl font-extrabold text-[#1F1915]">
+              Sign in to Twiggy Genie
+            </h1>
+            <p className="mt-1 text-sm text-[#5C524B]">
+              Secure HttpOnly cookie authentication with CSRF protection.
+            </p>
 
         {error && (
           <div
@@ -130,12 +154,14 @@ export function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[#5C524B]">
-          New to Twiggy Genie?{' '}
-          <Link to="/register" className="font-bold text-[#C8431F] hover:underline">
-            Create an account
-          </Link>
-        </p>
+            <p className="mt-6 text-center text-sm text-[#5C524B]">
+              New to Twiggy Genie?{' '}
+              <Link to="/register" className="font-bold text-[#C8431F] hover:underline">
+                Create an account
+              </Link>
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

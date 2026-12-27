@@ -4,6 +4,7 @@ import { Clock, MapPin, Search, Star, UtensilsCrossed } from 'lucide-react';
 import { CITIES, CUISINES, type City, type Cuisine, type RestaurantDto } from '@twiggy/shared';
 import { api } from '../api/client.js';
 import { usePageTitle } from '../components/Layout.js';
+import { getRestaurantImage } from '../lib/foodImages.js';
 
 function priceBandSymbols(band: number): string {
   return '₹'.repeat(Math.max(1, Math.min(4, band)));
@@ -217,9 +218,9 @@ export function RestaurantsPage() {
       )}
 
       {loading ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-          {Array.from({ length: 6 }).map((_, idx) => (
-            <div key={idx} className="h-52 animate-pulse rounded-2xl border border-[#E8DFD5] bg-[#F4EDE5]" />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true">
+          {Array.from({ length: 8 }).map((_, idx) => (
+            <div key={idx} className="h-72 animate-pulse rounded-2xl border border-[#E8DFD5] bg-[#F4EDE5]" />
           ))}
         </div>
       ) : restaurants.length === 0 ? (
@@ -238,20 +239,27 @@ export function RestaurantsPage() {
           </button>
         </div>
       ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {restaurants.map((r) => (
             <li
               key={r.id}
-              className="flex flex-col justify-between rounded-2xl border border-[#E8DFD5] bg-white p-5 shadow-xs transition-shadow hover:shadow-md"
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E8DFD5] bg-white shadow-xs transition-shadow hover:shadow-md"
             >
               <div>
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="text-xs font-bold tracking-wide text-[#73675E]">{r.id}</span>
-                    <h2 className="text-lg font-bold text-[#1F1915]">{r.name}</h2>
-                  </div>
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#F4EDE5]">
+                  <img
+                    src={getRestaurantImage(r.id, r.cuisine)}
+                    alt={`${r.cuisine} spread for ${r.name}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1F1915]/50 via-transparent to-transparent" />
+                  <span className="absolute top-3 left-3 rounded-lg bg-[#FDFBF7]/92 px-2 py-0.5 text-[11px] font-bold tracking-wide text-[#1F1915] backdrop-blur-xs">
+                    {r.id}
+                  </span>
                   <span
-                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                    className={`absolute top-3 right-3 shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold shadow-xs ${
                       r.isOpen
                         ? 'bg-[#ECFDF3] text-[#1D6A46]'
                         : 'bg-[#FEF2F2] text-[#B42318]'
@@ -259,27 +267,31 @@ export function RestaurantsPage() {
                   >
                     {r.isOpen ? 'Open' : 'Closed'}
                   </span>
-                </div>
-
-                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-medium text-[#5C524B]">
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3.5 w-3.5 text-[#C8431F]" aria-hidden="true" />
-                    {r.city}
-                  </span>
-                  <span>{r.cuisine}</span>
-                  <span>{priceBandSymbols(r.priceBand)}</span>
-                  <span className="inline-flex items-center gap-1 font-bold text-[#1F1915]">
-                    <Star className="h-3.5 w-3.5 fill-[#E68A1E] text-[#E68A1E]" aria-hidden="true" />
+                  <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-full bg-[#1F1915]/75 px-2.5 py-0.5 text-xs font-bold text-white backdrop-blur-xs">
+                    <Star className="h-3 w-3 fill-[#E68A1E] text-[#E68A1E]" aria-hidden="true" />
                     {r.rating.toFixed(1)}
                   </span>
                 </div>
 
-                <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#5C524B]">
-                  {r.description}
-                </p>
+                <div className="p-4">
+                  <h2 className="text-lg font-bold text-[#1F1915]">{r.name}</h2>
+
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2.5 text-xs font-medium text-[#5C524B]">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="h-3.5 w-3.5 text-[#C8431F]" aria-hidden="true" />
+                      {r.city}
+                    </span>
+                    <span>{r.cuisine}</span>
+                    <span>{priceBandSymbols(r.priceBand)}</span>
+                  </div>
+
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#5C524B]">
+                    {r.description}
+                  </p>
+                </div>
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-[#F4EDE5] pt-3">
+              <div className="flex items-center justify-between border-t border-[#F4EDE5] px-4 py-3">
                 <span className="inline-flex items-center gap-1 text-xs text-[#73675E]">
                   <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                   {r.openHours}

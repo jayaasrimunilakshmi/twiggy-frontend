@@ -5,6 +5,7 @@ import type { OrderDto } from '@twiggy/shared';
 import { api } from '../api/client.js';
 import { usePageTitle } from '../components/Layout.js';
 import { AllergenSafetyBanner, DietBadge } from '../components/SafetyBadges.js';
+import { getDishImage } from '../lib/foodImages.js';
 
 export function OrderConfirmationPage() {
   const { id } = useParams<{ id: string }>();
@@ -54,36 +55,48 @@ export function OrderConfirmationPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="rounded-3xl border border-[#B6E2C8] bg-[#ECFDF3] p-6 text-[#1D6A46] sm:p-8">
-        <div className="flex items-start gap-4">
-          <CheckCircle2 className="h-9 w-9 shrink-0" aria-hidden="true" />
-          <div>
-            <p className="text-xs font-bold tracking-wider uppercase">Order Placed Safely</p>
-            <h1 id="main-heading" tabIndex={-1} className="mt-1 text-3xl font-extrabold text-[#1F1915]">
-              Thank you! Order confirmed
-            </h1>
-            <p className="mt-1 text-sm text-[#1D6A46]">
-              Order ID: <code className="font-bold">{order.id}</code> · Restaurant:{' '}
-              <strong>{order.restaurantName ?? order.restaurantId}</strong>
-            </p>
-          </div>
-        </div>
+    <div className="w-full space-y-6">
+      <div className="overflow-hidden rounded-3xl border border-[#B6E2C8] bg-[#ECFDF3] text-[#1D6A46]">
+        <div className="grid items-center lg:grid-cols-12">
+          <div className="p-6 sm:p-8 lg:col-span-8">
+            <div className="flex items-start gap-4">
+              <CheckCircle2 className="h-9 w-9 shrink-0" aria-hidden="true" />
+              <div>
+                <p className="text-xs font-bold tracking-wider uppercase">Order Placed Safely</p>
+                <h1 id="main-heading" tabIndex={-1} className="mt-1 text-3xl font-extrabold text-[#1F1915]">
+                  Thank you! Order confirmed
+                </h1>
+                <p className="mt-1 text-sm text-[#1D6A46]">
+                  Order ID: <code className="font-bold">{order.id}</code> · Restaurant:{' '}
+                  <strong>{order.restaurantName ?? order.restaurantId}</strong>
+                </p>
+              </div>
+            </div>
 
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            to={`/orders/${order.id}`}
-            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#1D6A46] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#155235]"
-          >
-            <PackageCheck className="h-4 w-4" aria-hidden="true" />
-            Track Live Order Status
-          </Link>
-          <Link
-            to="/orders"
-            className="inline-flex min-h-12 items-center rounded-xl border border-[#B6E2C8] bg-white px-5 py-2.5 text-sm font-bold text-[#1D6A46]"
-          >
-            All Orders
-          </Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                to={`/orders/${order.id}`}
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#1D6A46] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#155235]"
+              >
+                <PackageCheck className="h-4 w-4" aria-hidden="true" />
+                Track Live Order Status
+              </Link>
+              <Link
+                to="/orders"
+                className="inline-flex min-h-12 items-center rounded-xl border border-[#B6E2C8] bg-white px-5 py-2.5 text-sm font-bold text-[#1D6A46]"
+              >
+                All Orders
+              </Link>
+            </div>
+          </div>
+          <div className="relative hidden h-full min-h-48 lg:col-span-4 lg:block">
+            <img
+              src={getDishImage(order.items[0]?.dishNameSnapshot ?? '', null)}
+              alt={`Confirmed dishes from ${order.restaurantName ?? order.restaurantId}`}
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+          </div>
         </div>
       </div>
 
@@ -103,19 +116,28 @@ export function OrderConfirmationPage() {
 
         <ul className="mt-5 divide-y divide-[#F4EDE5]">
           {order.items.map((item) => (
-            <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-              <div>
-                <p className="font-bold text-[#1F1915]">
-                  {item.quantity} × {item.dishNameSnapshot}
-                </p>
-                <div className="mt-1 flex flex-wrap gap-2">
-                  <DietBadge
-                    vegType={item.vegTypeSnapshot}
-                    jainFriendly={item.jainFriendlySnapshot}
-                  />
-                  <span className="text-xs text-[#73675E]">
-                    Snapshot unit price ₹{item.unitPriceInr}
-                  </span>
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+              <div className="flex items-center gap-3.5">
+                <img
+                  src={getDishImage(item.dishNameSnapshot, null)}
+                  alt={item.dishNameSnapshot}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-12 w-16 shrink-0 rounded-xl object-cover"
+                />
+                <div>
+                  <p className="font-bold text-[#1F1915]">
+                    {item.quantity} × {item.dishNameSnapshot}
+                  </p>
+                  <div className="mt-1 flex flex-wrap gap-2">
+                    <DietBadge
+                      vegType={item.vegTypeSnapshot}
+                      jainFriendly={item.jainFriendlySnapshot}
+                    />
+                    <span className="text-xs text-[#73675E]">
+                      Snapshot unit price ₹{item.unitPriceInr}
+                    </span>
+                  </div>
                 </div>
               </div>
               <span className="font-bold tabular-nums">₹{item.lineTotalInr}</span>

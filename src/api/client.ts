@@ -45,6 +45,13 @@ export interface AgentToolTraceItem {
   payload?: Record<string, unknown> | null;
 }
 
+export interface AgentSessionSummary {
+  id: string;
+  title: string;
+  messageCount: number;
+  updatedAt: number;
+}
+
 export interface AgentChatTurnResult {
   sessionId: string;
   message: string;
@@ -317,6 +324,16 @@ export const api = {
     return apiRequest('GET', `/api/orders/${encodeURIComponent(orderId)}`);
   },
 
+  async listAgentSessions(): Promise<{ sessions: AgentSessionSummary[] }> {
+    return apiRequest('GET', '/api/agent/sessions');
+  },
+
+  async deleteAgentSession(sessionId: string): Promise<{ deleted: boolean }> {
+    return apiRequest('DELETE', `/api/agent/sessions/${encodeURIComponent(sessionId)}`, {
+      requiresCsrf: true,
+    });
+  },
+
   // Genie Streaming Chat
   async streamAgentChat(
     input: { message: string; sessionId?: string; explicitConfirmFlag?: boolean },
@@ -356,7 +373,7 @@ export const api = {
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
-      buffer += decoder.decode(value, { stream: true });
+      buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, '\n');
 
       let boundary = buffer.indexOf('\n\n');
       while (boundary !== -1) {
@@ -375,7 +392,20 @@ export const api = {
         }
 
         if (dataLines.length === 0) continue;
-        const parsed = JSON.parse(dataLines.join('\n')) as Record<string, unknown>;
+        let parsed: Record<string, unknown>;
+        try {
+          const decoded = JSON.parse(dataLines.join('\n')) as unknown;
+          if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) {
+            continue;
+          }
+          parsed = decoded as Record<string, unknown>;
+        } catch {
+          callbacks.onError?.({
+            code: 'STREAM_PARSE_ERROR',
+            message: 'Received a malformed event chunk from Genie stream.',
+          });
+          continue;
+        }
 
         if (eventType === 'session' && typeof parsed.sessionId === 'string') {
           callbacks.onSession?.(parsed.sessionId);

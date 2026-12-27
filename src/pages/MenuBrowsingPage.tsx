@@ -4,6 +4,7 @@ import { ArrowLeft, Clock, Plus, Star } from 'lucide-react';
 import type { DishDto, RestaurantDto } from '@twiggy/shared';
 import { api } from '../api/client.js';
 import { usePageTitle } from '../components/Layout.js';
+import { getDishImage, getRestaurantImage } from '../lib/foodImages.js';
 import {
   AllergenMetadataChips,
   AllergenSafetyBanner,
@@ -127,13 +128,31 @@ export function MenuBrowsingPage() {
         </span>
       </div>
 
-      <div>
-        <h1 id="main-heading" tabIndex={-1} className="text-3xl font-extrabold text-[#1F1915]">
-          {restaurant.name} · Full Menu
-        </h1>
-        <p className="mt-1 text-sm text-[#5C524B]">
-          {restaurant.cuisine} in {restaurant.city} · {dishes.length} dishes
-        </p>
+      <div className="relative overflow-hidden rounded-3xl border border-[#E8DFD5] bg-[#1F1915]">
+        <img
+          src={getRestaurantImage(restaurant.id, restaurant.cuisine)}
+          alt={`${restaurant.name} ${restaurant.cuisine} menu`}
+          decoding="async"
+          className="h-44 w-full object-cover opacity-85 sm:h-52"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1F1915]/85 via-[#1F1915]/35 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 p-5 sm:p-6">
+          <div>
+            <h1 id="main-heading" tabIndex={-1} className="text-2xl font-extrabold text-white sm:text-3xl">
+              {restaurant.name} · Full Menu
+            </h1>
+            <p className="mt-1 text-sm text-[#F4EDE5]">
+              {restaurant.cuisine} in {restaurant.city} · {dishes.length} dishes
+            </p>
+          </div>
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-bold ${
+              restaurant.isOpen ? 'bg-[#ECFDF3] text-[#1D6A46]' : 'bg-[#FEF2F2] text-[#B42318]'
+            }`}
+          >
+            {restaurant.isOpen ? `Open · ${restaurant.openHours}` : `Closed · ${restaurant.openHours}`}
+          </span>
+        </div>
       </div>
 
       {!restaurant.isOpen && (
@@ -193,51 +212,61 @@ export function MenuBrowsingPage() {
           </button>
         </div>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {filteredDishes.map((dish) => (
             <li
               key={dish.id}
-              className="flex flex-col justify-between rounded-2xl border border-[#E8DFD5] bg-white p-5 shadow-xs"
+              className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E8DFD5] bg-white shadow-xs transition-shadow hover:shadow-md"
             >
               <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="text-xs font-semibold text-[#73675E]">{dish.id}</span>
-                    <h2 className="text-lg font-bold text-[#1F1915]">
-                      <Link
-                        to={`/dishes/${dish.id}`}
-                        className="hover:text-[#C8431F] hover:underline"
-                      >
-                        {dish.name}
-                      </Link>
-                    </h2>
-                  </div>
-                  <span className="text-lg font-extrabold tabular-nums text-[#1F1915]">
+                <div className="relative aspect-[16/9] overflow-hidden bg-[#F4EDE5]">
+                  <img
+                    src={getDishImage(dish.name, restaurant.cuisine)}
+                    alt={dish.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <span className="absolute top-3 left-3 rounded-lg bg-[#FDFBF7]/92 px-2 py-0.5 text-[11px] font-bold text-[#1F1915]">
+                    {dish.id}
+                  </span>
+                  <span className="absolute top-3 right-3 rounded-full bg-[#1F1915]/80 px-2.5 py-0.5 text-sm font-extrabold tabular-nums text-white backdrop-blur-xs">
                     ₹{dish.price}
                   </span>
                 </div>
 
-                <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                  <DietBadge vegType={dish.vegType} jainFriendly={dish.jainFriendly} />
-                  <SpiceBadge spiceLevel={dish.spiceLevel} />
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[#E8DFD5] px-2.5 py-0.5 text-xs text-[#5C524B]">
-                    <Clock className="h-3 w-3" aria-hidden="true" />
-                    Prep {dish.prepMinutes}m
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1F1915]">
-                    <Star className="h-3.5 w-3.5 fill-[#E68A1E] text-[#E68A1E]" aria-hidden="true" />
-                    {dish.rating.toFixed(1)}
-                  </span>
-                </div>
+                <div className="p-4">
+                  <h2 className="text-lg font-bold text-[#1F1915]">
+                    <Link
+                      to={`/dishes/${dish.id}`}
+                      className="hover:text-[#C8431F] hover:underline"
+                    >
+                      {dish.name}
+                    </Link>
+                  </h2>
 
-                <AllergenMetadataChips
-                  allergens={dish.allergens}
-                  ingredientsAvailable={dish.ingredientsAvailable}
-                  allergenMetadataStatus={dish.allergenMetadataStatus}
-                />
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <DietBadge vegType={dish.vegType} jainFriendly={dish.jainFriendly} />
+                    <SpiceBadge spiceLevel={dish.spiceLevel} />
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#E8DFD5] px-2.5 py-0.5 text-xs text-[#5C524B]">
+                      <Clock className="h-3 w-3" aria-hidden="true" />
+                      Prep {dish.prepMinutes}m
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1F1915]">
+                      <Star className="h-3.5 w-3.5 fill-[#E68A1E] text-[#E68A1E]" aria-hidden="true" />
+                      {dish.rating.toFixed(1)}
+                    </span>
+                  </div>
+
+                  <AllergenMetadataChips
+                    allergens={dish.allergens}
+                    ingredientsAvailable={dish.ingredientsAvailable}
+                    allergenMetadataStatus={dish.allergenMetadataStatus}
+                  />
+                </div>
               </div>
 
-              <div className="mt-4 flex justify-end border-t border-[#F4EDE5] pt-3">
+              <div className="flex justify-end border-t border-[#F4EDE5] px-4 py-3">
                 <button
                   type="button"
                   disabled={!restaurant.isOpen || addingDishId === dish.id}

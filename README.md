@@ -2,7 +2,7 @@
 
 Independent React 19 + Vite 8 + TypeScript + Tailwind CSS v4 frontend for **Twiggy Genie**, ready for standalone GitHub hosting and **Vercel** deployment.
 
-> **Security Rule:** This repository must contain **only** browser-safe `VITE_*` variables (`VITE_API_BASE_URL`, optional local `VITE_DEV_PROXY_TARGET`). Never add `GEMINI_API_KEY`, `HF_TOKEN`, `DATABASE_URL`, `SESSION_SECRET`, `CSRF_SECRET`, or MCP secrets here.
+> **Security Rule:** This repository must contain **only** browser-safe `VITE_*` variables (`VITE_API_BASE_URL`, optional local `VITE_DEV_PROXY_TARGET`). Never add `GROQ_API_KEY`, `LLM_API_KEY`, `DATABASE_URL`, `SESSION_SECRET`, `CSRF_SECRET`, or MCP secrets here.
 
 ---
 
