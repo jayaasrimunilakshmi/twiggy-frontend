@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build & Compiled Outputs
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Generated & Cache Files
+coverage/
+.vite/
+.vercel/
+.turbo/
+
+# Logs & Runtime Files
+logs/
+*.log
+npm-debug.log*
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
